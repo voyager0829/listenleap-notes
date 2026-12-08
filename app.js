@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch, terminate, clearIndexedDbPersistence } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { firebaseConfig, WORKER_URL } from './config.js';
 
 /* ---------- 基本工具 ---------- */
@@ -43,7 +43,7 @@ let unsubs = [];
 let membersLoaded = false;
 
 const isMine = () => me && viewUid === me.uid;
-const nameOf = uid => members.get(uid)?.name || '（未命名）';
+const nameOf = uid => String(members.get(uid)?.name || '（未命名）');
 const cardsOf = uid => [...cards.values()].filter(c => c.uid === uid);
 const viewCards = () => cardsOf(viewUid);
 const logOf = (uid, d) => log.get(uid + '|' + d);
@@ -78,14 +78,23 @@ async function login() {
   }
 }
 $('#loginBtn').addEventListener('click', login);
-$('#switchAcct').addEventListener('click', async () => { await signOut(auth); login(); });
-$('#logout').addEventListener('click', () => signOut(auth));
+$('#switchAcct').addEventListener('click', logoutAndWipe);
+// 登出時一併清除這台裝置上的離線資料（公用電腦用完登出，下一個人就讀不到）
+async function logoutAndWipe() {
+  $('#logout').disabled = true; $('#sync').textContent = '登出中，清除這台裝置上的資料…';
+  unsubs.forEach(u => u()); unsubs = [];
+  try { await signOut(auth); } catch (e) { }
+  try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) { console.warn(e); }
+  try { Object.keys(localStorage).filter(k => k.startsWith('ll-')).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+  location.reload();
+}
+$('#logout').addEventListener('click', logoutAndWipe);
 getRedirectResult(auth).catch(() => {});
 
 onAuthStateChanged(auth, user => {
   unsubs.forEach(u => u()); unsubs = [];
   cards = new Map(); log = new Map(); members = new Map(); membersLoaded = false;
-  me = user;
+  me = user; viewUid = null;
   $('#logout').hidden = !user;
   if (!user) { $('#sync').textContent = '尚未登入'; showGate('login'); return; }
   $('#sync').textContent = '同步中…';
@@ -160,10 +169,10 @@ function bump(f, n = 1) {
 /* ---------- 上方名字列 ---------- */
 function drawWho() {
   const t = today();
-  const list = [...members.entries()].sort((a, b) => (a[0] === me?.uid ? -1 : b[0] === me?.uid ? 1 : a[1].name.localeCompare(b[1].name)));
+  const list = [...members.entries()].sort((a, b) => (a[0] === me?.uid ? -1 : b[0] === me?.uid ? 1 : nameOf(a[0]).localeCompare(nameOf(b[0]))));
   $('#who').innerHTML = `<span>看誰的筆記：</span>` + list.map(([uid, m]) => {
     const due = cardsOf(uid).filter(c => c.due <= t).length;
-    return `<button type="button" class="pp" data-u="${esc(uid)}" aria-pressed="${uid === viewUid}">${esc(m.name)}${uid === me?.uid ? '（我）' : ''}${due ? `<i>${due} 待複習</i>` : ''}</button>`;
+    return `<button type="button" class="pp" data-u="${esc(uid)}" aria-pressed="${uid === viewUid}">${esc(nameOf(uid))}${uid === me?.uid ? '（我）' : ''}${due ? `<i>${due} 待複習</i>` : ''}</button>`;
   }).join('');
 }
 $('#who').addEventListener('click', e => {

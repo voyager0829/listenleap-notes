@@ -1,5 +1,5 @@
 // 離線快取：網頁本身先抓網路、抓不到用快取；Firebase SDK 與字型用快取優先。
-const C = 'll-v1';
+const C = 'll-v2';
 const SHELL = ['./', './index.html', './app.js', './config.js', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });

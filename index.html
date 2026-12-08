@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>聽力卡句筆記本</title>
+<meta name="description" content="搭配 ListenLeap 精聽使用的英文聽力卡句筆記本：記下聽不懂的句子與卡住原因，間隔複習、弱點分析，兩人共用。">
+<meta name="theme-color" content="#3b1f4a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="聽力筆記">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140c19);--ink:light-dark(#1d1224,#efe8f3);--mut:light-dark(#6d6075,#a99bb2);--plum:#3b1f4a;--lav:light-dark(#eee6f6,#2a1c34);--line:light-dark(#e2d8ea,#3a2a45);--lime:#c6f432;--card:light-dark(#fff,#1c1223);--warn:light-dark(#b42318,#ff8a7a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.en{font-family:"Instrument Sans","Noto Sans TC",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px,env(safe-area-inset-left))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--plum);color:#fff;padding-top:max(18px,env(safe-area-inset-top))}
+.top h1{margin:0;font-size:clamp(26px,5vw,36px);line-height:1.1;font-weight:900;text-wrap:balance}
+.top p{margin:6px 0 0;color:#d9c8e6;font-size:15px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:13px;color:#cbb7da}
+.topline button{background:none;border:1px solid #6b4a80;color:#e6d9ef;border-radius:99px;padding:4px 12px;font-size:13px;min-height:32px}
+.wave{display:block;width:100%;height:34px;margin-top:14px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:6px}
+.tabs a{flex:none;color:#e6d9ef;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center;gap:6px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.badge{background:var(--lime);color:#1d1224;border-radius:99px;font-size:13px;padding:0 8px;line-height:20px}
+.who{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.who>span{font-size:14px;color:#cbb7da}
+.pp{border:1.5px solid #6b4a80;background:transparent;color:#fff;border-radius:99px;padding:8px 16px;min-height:44px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.pp[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#1d1224}
+.pp i{font-style:normal;font-weight:600;font-size:13px;opacity:.8}
+
+main{padding:24px 0 calc(64px + env(safe-area-inset-bottom))}
+label.f{display:block;font-weight:700;font-size:15px;margin:18px 0 6px}
+label.f small{font-weight:400;color:var(--mut);margin-left:6px}
+textarea,input[type=text],input[type=search],select{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+textarea{resize:vertical;min-height:64px}
+#en{font-size:19px;min-height:88px}
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+.btn{border:0;border-radius:12px;padding:12px 18px;min-height:44px;font-weight:700;font-size:16px;background:var(--lav);color:var(--ink)}
+.btn.pri{background:var(--plum);color:#fff}
+.btn.acc{background:var(--lime);color:#1d1224}
+.btn:disabled{opacity:.5;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.hint{font-size:14px;color:var(--mut)}
+.note{background:var(--lav);border-radius:14px;padding:12px 16px;font-size:15px;margin-bottom:8px}
+.ai{margin-top:12px;background:var(--lav);border-radius:14px;padding:14px 16px;font-size:15px;white-space:pre-wrap}
+.ai b{display:block;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}}
+
+.rcard{border:1.5px solid var(--line);border-radius:18px;padding:22px;background:var(--card);margin-top:16px}
+.rcard .q{font-size:20px;font-weight:700;line-height:1.45}
+.rcard .a{font-size:21px;line-height:1.45;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.meta{font-size:14px;color:var(--mut);margin-top:8px}
+.tag{display:inline-block;background:var(--lav);border-radius:99px;padding:1px 10px;font-size:13px;margin:4px 4px 0 0}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.grade .btn{width:100%}
+.modes{display:flex;gap:8px;flex-wrap:wrap}
+.empty{text-align:center;padding:36px 12px;color:var(--mut)}
+.empty strong{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.prog{height:6px;background:var(--lav);border-radius:99px;margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--plum);width:0;transition:width .3s}
+
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.tools input{flex:1 1 200px}
+.tools select{flex:0 1 170px}
+.item{border-bottom:1px solid var(--line);padding:16px 0}
+.item .s{font-size:17px;font-weight:600}
+.item .z{color:var(--mut);font-size:15px;margin-top:2px}
+.item .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.item .acts button{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-height:40px;font-size:14px}
+.item .acts .del.arm{border-color:var(--warn);color:var(--warn)}
+details.io{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+details.io summary{cursor:pointer;font-weight:700;min-height:32px}
+
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:var(--lav);border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(26px,6vw,36px);line-height:1.1;font-family:"Instrument Sans",sans-serif}
+.kpi span{font-size:14px;color:var(--mut)}
+h2{font-size:22px;margin:28px 0 10px;line-height:1.3}
+.brow{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.brow .t{height:22px;background:var(--lav);border-radius:6px;overflow:hidden}
+.brow .t i{display:block;height:100%;background:var(--plum);border-radius:6px}
+.brow .t i.top{background:var(--lime)}
+.brow .n{text-align:right;font-family:"Instrument Sans",sans-serif;font-weight:600}
+.tip{border-left:4px solid var(--lime);background:var(--lav);padding:14px 16px;border-radius:0 14px 14px 0;font-size:15px}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:8px}
+.days i{aspect-ratio:1;border-radius:4px;background:var(--lav)}
+.days i.l1{background:#b79ccc}.days i.l2{background:#7a4f96}.days i.l3{background:var(--plum)}
+@media(max-width:600px){.brow{grid-template-columns:6.5em minmax(0,1fr) 2.5em}}
+
+.gate{min-height:60vh;display:grid;place-items:center;text-align:center;padding:40px 16px}
+.gate h2{margin:0 0 8px}
+.gate p{color:var(--mut);max-width:30em;margin:0 auto 18px}
+.gate .chips{justify-content:center}
+.gate input{max-width:18em;margin:12px auto 0;display:block}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="topline"><span id="sync">載入中…</span><button id="logout" hidden>登出</button></div>
+    <div class="who" id="who" role="group" aria-label="看誰的筆記"></div>
+    <h1>聽力卡句筆記本</h1>
+    <p>只記聽不懂的句子，並寫下卡住的原因。一天 3–5 句就夠。</p>
+    <svg class="wave" viewBox="0 0 600 34" preserveAspectRatio="none" aria-hidden="true" id="wave"></svg>
+    <nav class="tabs" aria-label="分頁" id="tabs" hidden>
+      <a href="#add" data-v="add">記一句</a>
+      <a href="#review" data-v="review">今日複習 <span class="badge" id="dueBadge">0</span></a>
+      <a href="#list" data-v="list">全部筆記</a>
+      <a href="#stats" data-v="stats">弱點分析</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<section class="gate" id="g-login" hidden>
+  <div>
+    <h2>先登入</h2>
+    <p>用 Google 帳號登入。筆記會存在雲端，手機和電腦看到的是同一份；只有被允許的帳號打得開。</p>
+    <button class="btn pri" id="loginBtn">用 Google 登入</button>
+  </div>
+</section>
+
+<section class="gate" id="g-denied" hidden>
+  <div>
+    <h2>這個帳號沒有權限</h2>
+    <p id="deniedMsg">這本筆記只開放給指定的 Google 帳號。請改用正確的帳號登入。</p>
+    <button class="btn pri" id="switchAcct">換一個帳號</button>
+  </div>
+</section>
+
+<section class="gate" id="g-name" hidden>
+  <div>
+    <h2>你是誰？</h2>
+    <p>第一次登入，選一下你的名字。之後用這個帳號存的卡片都會記在這個名字下。</p>
+    <div class="chips" id="nameChips">
+      <button class="chip" data-n="Frank" aria-pressed="false">Frank</button>
+      <button class="chip" data-n="Karen" aria-pressed="false">Karen</button>
+    </div>
+    <input type="text" id="nameOther" placeholder="或輸入其他名字" maxlength="20">
+    <label class="f" for="ctxIn" style="text-align:left;max-width:18em;margin-inline:auto">AI 造句情境 <small>可改</small></label>
+    <input type="text" id="ctxIn" value="日常生活或工作" maxlength="40" style="margin-top:0">
+    <div class="bar" style="justify-content:center"><button class="btn pri" id="nameSave">確定</button></div>
+  </div>
+</section>
+
+<section class="view" id="v-add" hidden>
+  <div class="note" id="otherNote" hidden></div>
+  <form id="form" autocomplete="off">
+    <label class="f" for="en">原句 <small>整句抄下，不要只抄單字</small></label>
+    <textarea id="en" class="en" required placeholder="例：I'm gonna have to get back to you on that."></textarea>
+    <div class="bar" style="margin-top:10px">
+      <button type="button" class="btn" id="speakBtn">▶ 播放這句</button>
+      <select id="rate" aria-label="語速" style="width:auto"><option value="0.75">慢速 0.75</option><option value="0.9" selected>0.9</option><option value="1">正常 1.0</option></select>
+      <button type="button" class="btn acc" id="aiBtn" hidden>AI 補中文、連音與例句</button>
+    </div>
+    <div class="ai" id="aiBox" hidden></div>
+
+    <label class="f">卡住的原因 <small>選最主要的，可複選</small></label>
+    <div class="chips" id="causeChips"></div>
+
+    <label class="f" for="zh">中文意思 <small>用自己的話寫一句</small></label>
+    <textarea id="zh"></textarea>
+
+    <label class="f" for="mine">自己造一句 <small>用自己工作或生活的情境最好記</small></label>
+    <textarea id="mine" class="en"></textarea>
+
+    <div class="row2">
+      <div><label class="f" for="src">出處 <small>節目／集數</small></label><input type="text" id="src" placeholder="例：6 Minute English"></div>
+      <div><label class="f" for="ts">時間點</label><input type="text" id="ts" placeholder="03:42" class="en"></div>
+    </div>
+
+    <label class="f" for="note">補充 <small>連音、弱讀、文法，選填</small></label>
+    <textarea id="note"></textarea>
+
+    <div class="bar">
+      <button class="btn pri" type="submit" id="saveBtn">存成卡片</button>
+      <button class="btn" type="button" id="cancelEdit" hidden>取消編輯</button>
+      <span class="hint" id="todayCount"></span>
+    </div>
+  </form>
+</section>
+
+<section class="view" id="v-review" hidden>
+  <div class="modes" role="group" aria-label="複習方式">
+    <button class="chip" data-mode="zh" aria-pressed="true">看中文說英文</button>
+    <button class="chip" data-mode="ear" aria-pressed="false">聽音辨句</button>
+    <button class="chip" data-mode="en" aria-pressed="false">看英文說意思</button>
+  </div>
+  <div class="prog"><i id="progBar"></i></div>
+  <div id="reviewArea"></div>
+</section>
+
+<section class="view" id="v-list" hidden>
+  <div class="tools">
+    <input type="search" id="q" placeholder="搜尋句子、中文、出處">
+    <select id="fc" aria-label="篩選原因"><option value="">所有原因</option></select>
+  </div>
+  <div class="bar" style="margin-top:12px">
+    <button class="btn" id="copyAnki">複製成 Anki 格式</button>
+    <span class="hint">以 Tab 分隔：英文、中文、例句、原因</span>
+  </div>
+  <details class="io" id="ioBox">
+    <summary>匯入／匯出</summary>
+    <p class="hint">匯入會把 JSON 檔裡的卡片加到「你自己」的筆記。舊版 Claude 頁面的「匯出 JSON」檔案可以直接匯入。</p>
+    <div class="bar" style="margin-top:8px">
+      <label class="btn" for="importFile" style="display:inline-flex;align-items:center">匯入 JSON 檔</label>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <button class="btn" id="exportBtn">匯出我的筆記</button>
+    </div>
+    <label class="f" for="importText">或貼上 JSON 文字 <small>舊版頁面按「複製 JSON（搬家用）」後貼在這裡</small></label>
+    <textarea id="importText" class="en" placeholder='{"cards":[...]}'></textarea>
+    <div class="bar" style="margin-top:8px"><button class="btn pri" id="importPaste">匯入貼上的內容</button></div>
+  </details>
+  <div id="listArea"></div>
+</section>
+
+<section class="view" id="v-stats" hidden>
+  <div class="kpis">
+    <div class="kpi"><b id="kTotal">0</b><span>張卡片</span></div>
+    <div class="kpi"><b id="kStreak">0</b><span>連續天數</span></div>
+    <div class="kpi"><b id="kMaster">0</b><span>已熟（間隔 ≥14 天）</span></div>
+  </div>
+  <h2 id="weakTitle">最常卡在哪裡</h2>
+  <div id="causeBars"></div>
+  <div class="tip" id="tip" style="margin-top:14px"></div>
+  <h2>最近 14 天</h2>
+  <div class="days" id="days"></div>
+  <p class="hint">顏色越深，代表那天新增和複習的句子越多。</p>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module" src="app.js"></script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>

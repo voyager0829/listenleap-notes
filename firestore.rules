@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 允許使用這本筆記的 Google 帳號（改成你們自己的）
+    function isMember() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in
+           ['你的帳號@gmail.com', '對方的帳號@gmail.com'];
+    }
+    function isMine(data) {
+      return data.uid == request.auth.uid;
+    }
+
+    match /books/main/members/{uid} {
+      allow read: if isMember();
+      allow write: if isMember() && request.auth.uid == uid;
+    }
+
+    match /books/main/{col}/{id} {
+      allow read: if isMember() && col in ['cards', 'log'];
+      allow create: if isMember() && col in ['cards', 'log']
+                    && isMine(request.resource.data);
+      allow update: if isMember() && col in ['cards', 'log']
+                    && isMine(resource.data) && isMine(request.resource.data);
+      allow delete: if isMember() && col in ['cards', 'log']
+                    && isMine(resource.data);
+    }
+  }
+}

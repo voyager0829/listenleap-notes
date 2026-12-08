@@ -22,7 +22,7 @@ const newId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).s
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2400); }
 
 /* 波形圖 */
-{ let p = ''; for (let i = 0; i < 120; i++) { const h = 4 + Math.abs(Math.sin(i * .37) * Math.cos(i * .11)) * 26; const hot = i > 70 && i < 84; p += `<rect x="${i * 5}" y="${(34 - h) / 2}" width="3" height="${h}" rx="1.5" fill="${hot ? '#c6f432' : '#7d5a93'}"/>`; } $('#wave').innerHTML = p; }
+{ let p = ''; for (let i = 0; i < 120; i++) { const h = 4 + Math.abs(Math.sin(i * .37) * Math.cos(i * .11)) * 26; const hot = i > 70 && i < 84; p += `<rect x="${i * 5}" y="${(34 - h) / 2}" width="3" height="${h}" rx="1.5" style="fill:${hot ? 'var(--pink)' : 'var(--bar1)'}"/>`; } $('#wave').innerHTML = p; }
 
 /* ---------- Firebase ---------- */
 const app = initializeApp(firebaseConfig);

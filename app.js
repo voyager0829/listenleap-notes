@@ -294,6 +294,7 @@ function drawList() {
   const all = viewCards();
   const arr = all.filter(c => (!f || (c.causes || []).includes(f)) && (!q || [c.en, c.zh, c.mine, c.src, c.note].join(' ').toLowerCase().includes(q))).sort((a, b) => (b.updated || 0) - (a.updated || 0));
   $('#ioBox').hidden = !mine;
+  $('#listCount').textContent = all.length ? (arr.length === all.length ? `共 ${all.length} 張` : `找到 ${arr.length} 張（共 ${all.length} 張）`) : '';
   $('#listArea').innerHTML = arr.length ? arr.map(c => `<div class="item"><div class="s en">${esc(c.en)}</div><div class="z">${esc(c.zh)}</div>
     <div class="meta">${(c.causes || []).map(k => `<span class="tag">${esc(cName(k))}</span>`).join('')} ${esc(c.src)}${c.ts ? ' · ' + esc(c.ts) : ''}　下次複習 ${esc(c.due)}</div>
     <div class="acts">${mine ? `<button data-e="${esc(c.id)}">編輯</button>` : `<button data-copy="${esc(c.id)}">加到我的卡片</button>`}${synth ? `<button data-p="${esc(c.id)}">▶ 播放</button>` : ''}${mine ? `<button class="del" data-d="${esc(c.id)}">刪除</button>` : ''}</div></div>`).join('')

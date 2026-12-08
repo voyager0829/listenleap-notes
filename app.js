@@ -189,15 +189,15 @@ $('#causeChips').innerHTML = CAUSES.map(c => `<button type="button" class="chip"
 $('#fc').innerHTML += CAUSES.map(c => `<option value="${c.k}">${c.n}</option>`).join('');
 $('#causeChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const k = b.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k); b.setAttribute('aria-pressed', sel.has(k)); });
 function fillForm(c) {
-  $('#en').value = c?.en || ''; $('#zh').value = c?.zh || ''; $('#mine').value = c?.mine || ''; $('#src').value = c?.src || ''; $('#ts').value = c?.ts || ''; $('#note').value = c?.note || '';
+  $('#en').value = c?.en || ''; $('#zh').value = c?.zh || ''; $('#mine').value = c?.mine || ''; $('#note').value = c?.note || '';
   sel = new Set(c?.causes || []); document.querySelectorAll('#causeChips .chip').forEach(b => b.setAttribute('aria-pressed', sel.has(b.dataset.k)));
   $('#cancelEdit').hidden = !c; $('#saveBtn').textContent = c ? '更新卡片' : '存成卡片'; $('#aiBox').hidden = true;
 }
 $('#form').addEventListener('submit', e => {
   e.preventDefault(); const en = $('#en').value.trim(); if (!en) { $('#en').focus(); return; }
   const base = editing ? { ...cards.get(editing) } : { id: newId(), uid: me.uid, created: today(), step: 0, due: addDays(today(), 1), lapses: 0 };
-  const c = { ...base, en, zh: $('#zh').value.trim(), mine: $('#mine').value.trim(), src: $('#src').value.trim(), ts: $('#ts').value.trim(), note: $('#note').value.trim(), causes: [...sel], updated: Date.now() };
-  const wasEdit = !!editing; editing = null; const keepSrc = c.src; fillForm(null); $('#src').value = keepSrc;
+  const c = { ...base, en, zh: $('#zh').value.trim(), mine: $('#mine').value.trim(), note: $('#note').value.trim(), causes: [...sel], updated: Date.now() };
+  const wasEdit = !!editing; editing = null; fillForm(null);
   putCard(c);
   if (!wasEdit) { bump('added'); toast(isMine() ? '已存成卡片，明天會出現在複習' : `已存到你（${nameOf(me.uid)}）的筆記`); }
   else { toast('已更新'); location.hash = '#list'; }
@@ -229,7 +229,7 @@ $('#aiBtn').addEventListener('click', async () => {
   const b = $('#aiBtn'), box = $('#aiBox'); b.disabled = true; b.textContent = 'AI 分析中…';
   try {
     const token = await me.getIdToken();
-    const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ sentence: en, src: $('#src').value.trim(), context: members.get(me.uid)?.ctx || '日常生活或工作' }) });
+    const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ sentence: en, context: members.get(me.uid)?.ctx || '日常生活或工作' }) });
     if (!r.ok) throw new Error(r.status === 403 ? '這個帳號不能使用 AI' : 'AI 暫時無法使用（' + r.status + '）');
     const v = await r.json();
     if (v.zh && !$('#zh').value.trim()) $('#zh').value = v.zh;
@@ -267,7 +267,7 @@ function drawCard() {
   else q = `<div class="q">先聽，再說出或寫下你聽到的句子</div><div class="bar" style="margin-top:12px"><button class="btn" data-a="play">▶ 再聽一次</button><button class="btn" data-a="slow">慢速</button></div>`;
   const ans = rmode === 'en' ? `<div class="a">${esc(c.zh)}</div>${c.mine ? `<div class="meta en">${esc(c.mine)}</div>` : ''}`
     : `<div class="a en">${esc(c.en)}</div>${c.zh && rmode === 'ear' ? `<div class="meta">${esc(c.zh)}</div>` : ''}${c.mine ? `<div class="meta en">造句：${esc(c.mine)}</div>` : ''}`;
-  area.innerHTML = `<div class="rcard"><div class="meta">${qi + 1} / ${total}　${esc(c.src)}${c.ts ? ' · ' + esc(c.ts) : ''}</div>${q}${shown ? ans + (c.note ? `<div class="meta" style="white-space:pre-wrap">${esc(c.note)}</div>` : '') + `<div>${tags}</div>` : ''}
+  area.innerHTML = `<div class="rcard"><div class="meta">${qi + 1} / ${total}</div>${q}${shown ? ans + (c.note ? `<div class="meta" style="white-space:pre-wrap">${esc(c.note)}</div>` : '') + `<div>${tags}</div>` : ''}
   ${shown ? `<div class="grade"><button class="btn" data-g="0">忘了</button><button class="btn" data-g="1">模糊</button><button class="btn pri" data-g="2">記得</button></div>`
       : `<div class="bar"><button class="btn pri" data-a="show">看答案</button>${synth && rmode !== 'ear' ? '<button class="btn" data-a="play">▶ 聽</button>' : ''}</div>`}</div>`;
   if (rmode === 'ear' && !shown) speak(c.en, 0.9);
@@ -295,8 +295,8 @@ function drawList() {
   const arr = all.filter(c => (!f || (c.causes || []).includes(f)) && (!q || [c.en, c.zh, c.mine, c.src, c.note].join(' ').toLowerCase().includes(q))).sort((a, b) => (b.updated || 0) - (a.updated || 0));
   $('#ioBox').hidden = !mine;
   $('#listCount').textContent = all.length ? (arr.length === all.length ? `共 ${all.length} 張` : `找到 ${arr.length} 張（共 ${all.length} 張）`) : '';
-  $('#listArea').innerHTML = arr.length ? arr.map(c => `<div class="item"><div class="s en">${esc(c.en)}</div><div class="z">${esc(c.zh)}</div>
-    <div class="meta">${(c.causes || []).map(k => `<span class="tag">${esc(cName(k))}</span>`).join('')} ${esc(c.src)}${c.ts ? ' · ' + esc(c.ts) : ''}　下次複習 ${esc(c.due)}</div>
+  $('#listArea').innerHTML = arr.length ? arr.map(c => `<div class="item"><div class="s en">${esc(c.en)}</div><div class="z">${esc(c.zh)}</div>${c.note ? `<div class="nt">${esc(c.note)}</div>` : ''}
+    <div class="meta">${(c.causes || []).map(k => `<span class="tag">${esc(cName(k))}</span>`).join('')} 下次複習 ${esc(c.due)}</div>
     <div class="acts">${mine ? `<button data-e="${esc(c.id)}">編輯</button>` : `<button data-copy="${esc(c.id)}">加到我的卡片</button>`}${synth ? `<button data-p="${esc(c.id)}">▶ 播放</button>` : ''}${mine ? `<button class="del" data-d="${esc(c.id)}">刪除</button>` : ''}</div></div>`).join('')
     : `<div class="empty"><strong>${all.length ? '沒有符合的卡片' : esc(nameOf(viewUid)) + ' 還沒有卡片'}</strong>${all.length ? '換個關鍵字試試。' : (mine ? '聽 ListenLeap 時遇到聽不懂的句子，用「記一句」存下來。' : '')}</div>`;
 }
